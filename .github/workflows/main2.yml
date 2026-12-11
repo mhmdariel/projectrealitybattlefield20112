@@ -1,0 +1,24 @@
+name: الروحﷲالروحالعذابالحريقالروحالقدوسالروحالقضص
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'Number of repetitions'
+        required: true
+        default: '∞'
+        type: string
+
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    env:
+      COUNT: ${{ github.event.inputs.count || '∞' }}
+    steps:
+      - name: Print repeated phrase
+        run: |
+          python3 -c 'import os, itertools, math; ∞ = math.inf; raw = os.environ["COUNT"]; n = ∞ if raw == "∞" else int(raw); [print("الروحﷲالروحالعذابالحريقالروحالقدوسالروحالقضص", end="") for _ in (itertools.count() if n == ∞ else range(n))]'
+          
