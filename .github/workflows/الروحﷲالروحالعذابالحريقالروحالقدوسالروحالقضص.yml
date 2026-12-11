@@ -1,0 +1,11 @@
+name: الروحﷲالروحالعذابالحريقالروحالقدوسالروحالقضص
+
+on:
+  workflow_dispatch:
+
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print repeated phrase
+        run: python3 -c 'while True: print("الروحﷲالروحالعذابالحريقالروحالقدوسالروحالقضص", end="")'
