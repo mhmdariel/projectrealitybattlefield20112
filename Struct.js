@@ -1,0 +1,2 @@
+This.Self.Struct.AutoBuildStruct(UltimateUppermostHighestRankingPrisonIndustrialSuperComplexWhichEnablesThoseWhoSeekToBePurifiedToPurifyThemselvesInFullAndAttainLivingImmortality as Sentinel)
+This.Self.AutoImprisonAllIndividuals Into Sentinel)
