@@ -1,0 +1,110 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-6 font-sans">
+  <div class="max-w-lg w-full bg-slate-800 border border-slate-700 rounded-2xl p-8 shadow-xl">
+    <h1 class="text-2xl font-bold text-white mb-2">Text Document Generator</h1>
+    <p class="text-slate-400 text-sm mb-6">
+      Generates a single-line UTF-8 <code class="text-emerald-400">.txt</code> file (~665 MB) with the exact prefix, <span class="text-white font-medium">13,845,262</span> joined repetitions, and suffix.
+    </p>
+
+    <div class="bg-slate-900/80 rounded-xl p-4 mb-6 border border-slate-700/80 text-xs space-y-2 text-slate-300">
+      <div><span class="text-slate-500">Prefix:</span> <span dir="rtl" class="font-arabic text-sm text-emerald-300">الظهضهللمن</span></div>
+      <div><span class="text-slate-500">Unit:</span> <span dir="rtl" class="font-arabic text-sm text-sky-300">غلبعليغلبعليغلبعليغلب</span> (joined by <span dir="rtl" class="text-sky-300">علي</span>)</div>
+      <div><span class="text-slate-500">Suffix:</span> <span dir="rtl" class="font-arabic text-sm text-amber-300">غللهقققققققققققققققققققمنهر</span></div>
+      <div><span class="text-slate-500">Total Repetitions:</span> 728,698 × 19 = 13,845,262</div>
+    </div>
+
+    <button id="generateBtn" onclick="generateAndDownload()"
+      class="w-full py-3.5 px-6 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold rounded-xl transition shadow-lg shadow-emerald-900/30 cursor-pointer">
+      Generate & Download .txt File
+    </button>
+
+    <div id="statusBox" class="hidden mt-5">
+      <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+        <span id="statusText">Building chunks...</span>
+        <span id="percentText">0%</span>
+      </div>
+      <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+        <div id="progressBar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function generateAndDownload() {
+      const btn = document.getElementById('generateBtn');
+      const statusBox = document.getElementById('statusBox');
+      const statusText = document.getElementById('statusText');
+      const percentText = document.getElementById('percentText');
+      const progressBar = document.getElementById('progressBar');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+      statusBox.classList.remove('hidden');
+
+      const prefix = "الظهضهللمن";
+      const baseUnit = "غلبعليغلبعليغلبعليغلب";
+      const joinedUnit = "علي" + baseUnit;
+      const suffix = "غللهقققققققققققققققققققمنهر";
+      const totalReps = 728698 * 19; // 13,845,262
+
+      const parts = [prefix, baseUnit];
+      let remaining = totalReps - 1;
+
+      // Build in large chunks to keep UI responsive and memory efficient
+      const batchSize = 10000;
+      const batchString = joinedUnit.repeat(batchSize);
+      const totalBatches = Math.floor(remaining / batchSize);
+      const leftover = remaining % batchSize;
+
+      for (let i = 0; i < totalBatches; i++) {
+        parts.push(batchString);
+        if (i % 50 === 0) {
+          const pct = Math.round((i / totalBatches) * 90);
+          progressBar.style.width = pct + '%';
+          percentText.textContent = pct + '%';
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      if (leftover > 0) {
+        parts.push(joinedUnit.repeat(leftover));
+      }
+      parts.push(suffix);
+
+      statusText.textContent = "Packaging ~665 MB Blob...";
+      progressBar.style.width = '95%';
+      percentText.textContent = '95%';
+      await new Promise(r => setTimeout(r, 20));
+
+      const blob = new Blob(parts, { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "output.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      statusText.textContent = "Download started!";
+      progressBar.style.width = '100%';
+      percentText.textContent = '100%';
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
+```
