@@ -1,4 +1,4 @@
-name: الروحﷲالروحالعذابالحريقالروحالقدوسالروحالقضص
+name: الروحﷲالروحالعذابالحريقالروحالعذابالعظيمالروحالعذابالاليمالروحالعذابالجهنمالروحمنالعذابالرحمنالروحالقدوسالروحالقضص
 
 on:
   push:
@@ -20,4 +20,4 @@ jobs:
     steps:
       - name: Print repeated phrase
         run: |
-          python3 -c 'import os, itertools, math; ∞ = math.inf; raw = os.environ["COUNT"]; n = ∞ if raw == "∞" else int(raw); [print("الروحﷲالروحالعذابالحريقالروحالقدوسالروحالقضص", end="") for _ in (itertools.count() if n == ∞ else range(n))]'
+          python3 -c 'import os, itertools, math; ∞ = math.inf; raw = os.environ["COUNT"]; n = ∞ if raw == "∞" else int(raw); [print("الروحﷲالروحالعذابالحريقالروحالعذابالعظيمالروحالعذابالاليمالروحالعذابالجهنمالروحمنالعذابالرحمنالروحالقدوسالروحالقضص", end="") for _ in (itertools.count() if n == ∞ else range(n))]'
