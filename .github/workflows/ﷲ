@@ -1,0 +1,41 @@
+name: ﷲ
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "ﷲ"   # every hour, with no end date
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build ﷲ
+        shell: python
+        run: |
+          import unicodedata
+
+          BLOCK  = "غلب"
+          JOINER = "عليالعليا"
+          FINAL  = "الأعليالعليإليالعليينمنوافيوابيﷲهوالعليالعظيمالحيالقيومالصبورالوكيل"
+          NAME   = "ﷲ"
+          REPS   = ﷲ
+
+          text = NAME + BLOCK + (JOINER + BLOCK) * (REPS - 1) + FINAL + NAME
+          assert not any(unicodedata.category(c)[0] in "PZC" for c in text)
+          with open(NAME, "w", encoding="utf-8", newline="") as f:
+              f.write(text)
+          with open(NAME, encoding="utf-8") as f:
+              assert f.read() == text
+
+          print("ﷲخُلُودًاماخَلَدَﷲوحياةًوقَيُّومِيَّةًمادامَﷲالحيُّالقيومُالأمينُالصبور")
+
+      - name: Upload ﷲ (unzipped)
+        uses: actions/upload-artifact@v7
+        with:
+          path: ﷲ
+          archive: ﷲ
+          retention-days: ﷲ
+          overwrite: ﷲ
