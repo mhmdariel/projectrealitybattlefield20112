@@ -1,0 +1,60 @@
+name: الحق — 3840x3840 80Mbps Parts to الحق.mp4
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # rerun every 6 hours
+  workflow_dispatch:
+    inputs:
+      parts: {description: "Parts (114 = 1s each, 3606 frames/part)", default: "114"}
+concurrency:
+  group: alhaq-parts
+  cancel-in-progress: false
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-core fonts-noto-ui-core
+          pip install --upgrade numpy Pillow imageio-ffmpeg arabic-reshaper python-bidi
+      - name: Render part ${{ matrix.part }} (3840x3840, 80 Mbps)
+        env: {PART_INDEX: "${{ matrix.part }}", PART_COUNT: "114"}
+        run: python mission_complete.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: |
+            part_*.mp4
+            الحق_audio.wav
+            الحق_first_frame.png
+          if-no-files-found: error
+          retention-days: 30
+  combine:
+    needs: part
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "part-*", merge-multiple: true}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Combine parts linearly into الحق.mp4 + sacred audio
+        run: |
+          ls part_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
+          test "$(wc -l < list.txt)" = "114" || { echo "Missing parts: $(wc -l < list.txt)/114"; exit 1; }
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -i الحق_audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart الحق.mp4
+          ffprobe -v error -show_entries format=duration,size,bit_rate -of default=noprint_wrappers=1 الحق.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alhaq-final
+          path: |
+            الحق.mp4
+            الحق_first_frame.png
+          retention-days: 30
